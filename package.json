@@ -1,0 +1,31 @@
+{
+  "name": "internet-village",
+  "version": "0.1.0-beta",
+  "description": "Browser personalizzato con villaggio virtuale, chat P2P, assistente AI Beta e VR ambientato a Vindoli, Abruzzo",
+  "author": "Alberto",
+  "license": "MIT",
+  "private": false,
+  "keywords": [
+    "browser",
+    "village",
+    "ai-assistant",
+    "vr",
+    "p2p-chat",
+    "vanilla-js",
+    "abruzzo"
+  ],
+  "scripts": {
+    "start": "npx serve src/",
+    "dev": "npx live-server src/",
+    "lint": "npx eslint src/js/**/*.js",
+    "validate": "npx html-validate src/index.html"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "live-server": "^1.2.2",
+    "serve": "^14.0.0"
+  }
+}
