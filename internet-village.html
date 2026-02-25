@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet Village</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1a1f4e;
+  --navy-dark: #0f1235;
+  --navy-mid: #232860;
+  --blue: #2e4db5;
+  --blue-light: #4a78e8;
+  --blue-bright: #5b9cf6;
+  --accent: #f0a500;
+  --accent2: #e05c2a;
+  --green: #2ecc71;
+  --panel: rgba(20,30,90,0.92);
+  --panel-border: rgba(90,140,255,0.25);
+  --text: #e8eeff;
+  --text-dim: #8899cc;
+  --radius: 14px;
+  --shadow: 0 8px 32px rgba(0,0,50,0.5);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--navy-dark);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ===== LOCK SCREEN ===== */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #0a0e2a 0%, #1a2060 50%, #0a1535 100%);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+}
+#lockScreen .lock-logo {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+}
+#lockScreen .lock-logo img { display: none; }
+#lockScreen .lock-logo .iv-icon {
+  width: 64px; height: 64px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--navy-mid), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; box-shadow: 0 4px 20px rgba(74,120,232,0.5);
+}
+#lockScreen .lock-logo span {
+  font-family: 'Exo 2', sans-serif; font-size: 32px; font-weight: 800;
+  background: linear-gradient(90deg, #fff, var(--blue-bright));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+#lockScreen p { color: var(--text-dim); font-size: 15px; }
+#lockScreen .lock-input-wrap {
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--panel-border);
+  border-radius: 12px; display: flex; align-items: center; padding: 4px 16px;
+  width: 320px; gap: 10px;
+}
+#lockScreen .lock-input-wrap input {
+  background: none; border: none; outline: none;
+  color: #fff; font-size: 16px; font-family: 'Nunito', sans-serif;
+  width: 100%; padding: 10px 0;
+}
+#lockScreen .lock-input-wrap span { color: var(--text-dim); font-size: 20px; cursor: pointer; }
+#lockScreen button {
+  background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  border: none; color: #fff; padding: 12px 48px; border-radius: 10px;
+  font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif;
+  transition: transform .1s, box-shadow .2s;
+  box-shadow: 0 4px 16px rgba(74,120,232,0.4);
+}
+#lockScreen button:hover { transform: scale(1.04); box-shadow: 0 6px 24px rgba(74,120,232,0.6); }
+#lockScreen .err { color: #ff6b6b; font-size: 13px; min-height: 18px; }
+.lock-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite; }
+@keyframes twinkle { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+/* ===== TOPBAR ===== */
+#topbar {
+  height: 52px; background: var(--navy-mid);
+  border-bottom: 1.5px solid var(--panel-border);
+  display: flex; align-items: center; padding: 0 16px; gap: 12px;
+  position: relative; z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,30,0.5);
+}
+.tb-logo { display: flex; align-items: center; gap: 8px; min-width: 160px; }
+.tb-logo .icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.tb-logo span {
+  font-family: 'Exo 2', sans-serif; font-weight: 800; font-size: 17px;
+  background: linear-gradient(90deg, #fff, var(--blue-bright));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tb-search {
+  flex: 1; max-width: 600px; display: flex; align-items: center;
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--panel-border);
+  border-radius: 24px; padding: 0 14px; gap: 8px; transition: border-color .2s;
+}
+.tb-search:focus-within { border-color: var(--blue-light); }
+.tb-search input {
+  background: none; border: none; outline: none; color: #fff;
+  font-size: 14px; font-family: 'Nunito', sans-serif; flex: 1; padding: 6px 0;
+}
+.tb-search input::placeholder { color: var(--text-dim); }
+.tb-search .search-btn {
+  background: none; border: none; color: var(--blue-bright); cursor: pointer; font-size: 16px;
+}
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tb-btn {
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--panel-border);
+  border-radius: 8px; color: var(--text); padding: 5px 10px; cursor: pointer;
+  font-size: 13px; font-family: 'Nunito', sans-serif; display: flex; align-items: center; gap: 5px;
+  transition: background .2s, border-color .2s; white-space: nowrap;
+}
+.tb-btn:hover { background: rgba(74,120,232,0.2); border-color: var(--blue-light); }
+.tb-btn.active { background: var(--blue); border-color: var(--blue-light); }
+.weather-badge {
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--panel-border);
+  border-radius: 8px; padding: 5px 10px; font-size: 13px; display: flex; align-items: center; gap: 5px;
+  cursor: pointer;
+}
+#voiceBtn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  border: none; color: #fff; cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 10px rgba(74,120,232,0.5); transition: transform .1s;
+}
+#voiceBtn:hover { transform: scale(1.1); }
+#voiceBtn.listening { animation: pulse-mic 1s infinite; background: #e74c3c; }
+@keyframes pulse-mic { 0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0.5)} 50%{box-shadow:0 0 0 10px rgba(231,76,60,0)} }
+
+/* ===== MAIN LAYOUT ===== */
+#main {
+  display: grid;
+  grid-template-columns: 280px 1fr 300px;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+
+/* ===== LEFT PANEL ===== */
+#leftPanel {
+  background: linear-gradient(180deg, rgba(20,28,80,0.98) 0%, rgba(12,18,55,0.98) 100%);
+  border-right: 1.5px solid var(--panel-border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.panel-section {
+  border-bottom: 1px solid var(--panel-border); padding: 12px;
+}
+.panel-title {
+  font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--blue-bright);
+  text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title .badge {
+  background: var(--blue); color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 10px;
+}
+
+/* News */
+.news-list { display: flex; flex-direction: column; gap: 8px; }
+.news-item {
+  display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+  padding: 8px; border-radius: 10px; transition: background .2s;
+}
+.news-item:hover { background: rgba(74,120,232,0.15); }
+.news-thumb {
+  width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: var(--navy-mid);
+}
+.news-content .news-title { font-size: 12px; font-weight: 700; line-height: 1.4; margin-bottom: 3px; }
+.news-content .news-meta { font-size: 10px; color: var(--text-dim); }
+
+/* Apps grid */
+.apps-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.app-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  cursor: pointer; padding: 6px 4px; border-radius: 10px; transition: background .2s;
+}
+.app-icon:hover { background: rgba(74,120,232,0.2); }
+.app-icon .icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+}
+.app-icon span { font-size: 10px; color: var(--text-dim); text-align: center; line-height: 1.2; }
+
+/* Games */
+.games-list { display: flex; flex-direction: column; gap: 6px; }
+.game-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px;
+  border-radius: 10px; cursor: pointer; transition: background .2s;
+  background: rgba(255,255,255,0.04);
+}
+.game-item:hover { background: rgba(74,120,232,0.2); }
+.game-item .game-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.game-item .game-info .game-name { font-size: 12px; font-weight: 700; }
+.game-item .game-info .game-genre { font-size: 10px; color: var(--text-dim); }
+.game-item .play-btn {
+  margin-left: auto; background: var(--blue); border: none; color: #fff;
+  padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* ===== CENTER - VILLAGE VIEW ===== */
+#centerPanel {
+  position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #0a1535 0%, #0d1f45 60%, #1a3060 100%);
+}
+
+/* Sky & mountains */
+.village-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #0a1535 0%, #1a3070 30%, #2a5080 50%, #1a3550 70%, #0d2040 100%);
+}
+.mountain {
+  position: absolute; bottom: 35%;
+  border-left: solid transparent; border-right: solid transparent; border-bottom: solid;
+}
+.cloud {
+  position: absolute; border-radius: 50px;
+  background: rgba(255,255,255,0.08); animation: cloudFloat 30s infinite linear;
+}
+@keyframes cloudFloat { 0%{transform:translateX(-200px)} 100%{transform:translateX(110vw)} }
+
+/* Village ground */
+.village-ground {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 38%; background: linear-gradient(180deg, #1a3520 0%, #0d2015 100%);
+  border-top: 2px solid rgba(46,204,113,0.3);
+}
+.road {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 100%; background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+  clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+}
+.road-line {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 6px; background: rgba(255,255,255,0.3); border-radius: 3px;
+}
+
+/* Houses */
+.village-houses {
+  position: absolute; bottom: 30%; left: 0; right: 0;
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 0; padding: 0 60px;
+}
+.house-wrap {
+  position: relative; cursor: pointer; transition: transform .2s;
+  display: flex; flex-direction: column; align-items: center;
+}
+.house-wrap:hover { transform: translateY(-8px) scale(1.05); }
+.house-wrap:hover .house-tooltip { opacity: 1; transform: translateY(0); }
+.house-label {
+  font-size: 10px; font-weight: 800; color: #fff;
+  background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 6px; margin-bottom: 4px;
+  white-space: nowrap; border: 1px solid var(--panel-border);
+}
+.house { width: 80px; position: relative; }
+.house-roof {
+  width: 0; height: 0; margin: 0 auto;
+  border-left: 50px solid transparent; border-right: 50px solid transparent;
+}
+.house-body {
+  height: 55px; border-radius: 0 0 4px 4px; position: relative;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  gap: 4px;
+}
+.house-window {
+  width: 16px; height: 14px; background: #ffe88a;
+  border-radius: 2px; box-shadow: 0 0 6px rgba(255,232,138,0.8);
+}
+.house-door {
+  width: 14px; height: 20px; background: #5c3a1e; border-radius: 3px 3px 0 0;
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+}
+.house-chimney {
+  position: absolute; top: -30px; right: 12px;
+  width: 10px; height: 20px; background: #666; border-radius: 2px 2px 0 0;
+}
+.house-smoke {
+  position: absolute; top: -50px; right: 14px;
+  font-size: 14px; animation: smokeRise 2s infinite;
+}
+@keyframes smokeRise { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-20px)} }
+.house-icon {
+  font-size: 22px; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+}
+.house-tooltip {
+  position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: var(--navy-mid); border: 1.5px solid var(--blue-light);
+  padding: 8px 12px; border-radius: 10px; white-space: nowrap; font-size: 12px;
+  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  box-shadow: var(--shadow); z-index: 50;
+}
+.house-tooltip strong { display: block; font-size: 13px; color: var(--blue-bright); }
+
+/* Stars in sky */
+.sky-star {
+  position: absolute; background: #fff; border-radius: 50%;
+  animation: twinkle 3s infinite;
+}
+
+/* Weather widget in village */
+.village-weather {
+  position: absolute; top: 12px; left: 12px;
+  background: var(--panel); border: 1.5px solid var(--panel-border);
+  border-radius: 12px; padding: 12px 16px; min-width: 160px;
+  box-shadow: var(--shadow);
+}
+.village-weather .city { font-size: 12px; color: var(--text-dim); }
+.village-weather .temp { font-size: 28px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.village-weather .condition { font-size: 12px; color: var(--text-dim); }
+
+/* VR button */
+.vr-btn {
+  position: absolute; top: 12px; right: 12px;
+  background: linear-gradient(135deg, #6c3cff, #a855f7);
+  border: none; color: #fff; padding: 10px 18px; border-radius: 12px;
+  font-family: 'Exo 2', sans-serif; font-weight: 700; font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(108,60,255,0.5); transition: transform .2s;
+}
+.vr-btn:hover { transform: scale(1.05); }
+
+/* Privacy badge */
+.privacy-badge {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  background: rgba(46,204,113,0.15); border: 1.5px solid rgba(46,204,113,0.4);
+  border-radius: 20px; padding: 6px 16px; font-size: 12px; color: var(--green);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ===== RIGHT PANEL ===== */
+#rightPanel {
+  background: linear-gradient(180deg, rgba(20,28,80,0.98) 0%, rgba(12,18,55,0.98) 100%);
+  border-left: 1.5px solid var(--panel-border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* AI Chat */
+.ai-chat-panel {
+  flex: 0 0 auto; display: flex; flex-direction: column;
+}
+.ai-chat-messages {
+  flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  max-height: 180px;
+}
+.ai-msg {
+  max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.5;
+}
+.ai-msg.bot {
+  background: rgba(74,120,232,0.2); border: 1px solid var(--panel-border);
+  border-radius: 4px 12px 12px 12px; align-self: flex-start;
+}
+.ai-msg.user {
+  background: var(--blue); border-radius: 12px 4px 12px 12px; align-self: flex-end;
+}
+.ai-chat-input {
+  display: flex; gap: 6px; padding: 8px;
+  border-top: 1px solid var(--panel-border);
+}
+.ai-chat-input input {
+  flex: 1; background: rgba(255,255,255,0.07); border: 1px solid var(--panel-border);
+  border-radius: 8px; color: #fff; padding: 7px 10px; font-size: 12px;
+  font-family: 'Nunito', sans-serif; outline: none;
+}
+.ai-chat-input input:focus { border-color: var(--blue-light); }
+.ai-chat-input button {
+  background: var(--blue); border: none; color: #fff;
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+
+/* Mail panel */
+.mail-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.mail-list { overflow-y: auto; flex: 1; }
+.mail-item {
+  padding: 10px 12px; border-bottom: 1px solid var(--panel-border);
+  cursor: pointer; transition: background .2s;
+}
+.mail-item:hover { background: rgba(74,120,232,0.1); }
+.mail-item.unread { border-left: 3px solid var(--blue-light); }
+.mail-from { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.mail-subject { font-size: 11px; color: var(--text-dim); margin-bottom: 2px; }
+.mail-preview { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-time { font-size: 10px; color: var(--text-dim); float: right; }
+.mail-compose-btn {
+  margin: 8px; background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  border: none; color: #fff; padding: 9px; border-radius: 8px; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; width: calc(100% - 16px);
+}
+
+/* Shop panel */
+.shop-panel { display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+.shop-products {
+  overflow-y: auto; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px;
+}
+.product-card {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--panel-border);
+  border-radius: 10px; padding: 8px; cursor: pointer; transition: background .2s, transform .2s;
+  text-align: center;
+}
+.product-card:hover { background: rgba(74,120,232,0.15); transform: translateY(-2px); }
+.product-card .prod-icon { font-size: 28px; margin-bottom: 4px; }
+.product-card .prod-name { font-size: 10px; font-weight: 700; margin-bottom: 3px; line-height: 1.2; }
+.product-card .prod-price { font-size: 11px; color: var(--accent); font-weight: 800; }
+
+/* Tabs */
+.right-tabs {
+  display: flex; border-bottom: 1.5px solid var(--panel-border);
+}
+.rtab {
+  flex: 1; padding: 9px 4px; text-align: center; cursor: pointer;
+  font-size: 11px; font-weight: 700; color: var(--text-dim); border: none;
+  background: none; font-family: 'Nunito', sans-serif; transition: color .2s, background .2s;
+}
+.rtab.active { color: #fff; background: rgba(74,120,232,0.2); border-bottom: 2px solid var(--blue-light); }
+.rtab:hover { color: #fff; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: linear-gradient(135deg, #1a2060, #0f1235);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 18px; padding: 24px; min-width: 400px; max-width: 90vw;
+  box-shadow: 0 20px 60px rgba(0,0,30,0.8);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+.modal h2 { font-family: 'Exo 2', sans-serif; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.modal-close {
+  float: right; background: none; border: none; color: var(--text-dim);
+  font-size: 20px; cursor: pointer; margin-left: auto;
+}
+
+/* VR Modal */
+#vrModal .vr-scene {
+  width: 100%; height: 300px;
+  background: linear-gradient(180deg, #0a1535 0%, #1a3070 40%, #2a5020 80%, #1a3015 100%);
+  border-radius: 12px; position: relative; overflow: hidden;
+  border: 1.5px solid var(--panel-border); margin-bottom: 12px;
+}
+.vr-house { position: absolute; cursor: pointer; text-align: center; transition: transform .2s; }
+.vr-house:hover { transform: scale(1.1); }
+
+/* Game modals */
+.game-area { 
+  background: #000; border-radius: 10px; 
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+canvas { border-radius: 8px; }
+
+/* Mail compose */
+.compose-form { display: flex; flex-direction: column; gap: 12px; }
+.compose-form input, .compose-form textarea {
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--panel-border);
+  border-radius: 8px; color: #fff; padding: 10px 12px; font-size: 13px;
+  font-family: 'Nunito', sans-serif; outline: none;
+}
+.compose-form input:focus, .compose-form textarea:focus { border-color: var(--blue-light); }
+.compose-form textarea { height: 120px; resize: vertical; }
+.compose-form button {
+  background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  border: none; color: #fff; padding: 12px; border-radius: 8px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+
+/* Account modal */
+.account-info { display: flex; flex-direction: column; gap: 14px; }
+.account-avatar {
+  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  display: flex; align-items: center; justify-content: center; font-size: 40px;
+}
+.account-field { background: rgba(255,255,255,0.05); border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 14px; }
+.account-field label { font-size: 11px; color: var(--text-dim); display: block; margin-bottom: 3px; }
+.account-field span { font-size: 14px; font-weight: 700; }
+
+/* Search engine modal */
+#searchEngineModal { }
+.search-result {
+  padding: 12px; border-bottom: 1px solid var(--panel-border); cursor: pointer;
+}
+.search-result:hover { background: rgba(74,120,232,0.1); }
+.search-result .sr-title { font-size: 14px; color: var(--blue-bright); font-weight: 700; margin-bottom: 3px; }
+.search-result .sr-url { font-size: 11px; color: var(--green); margin-bottom: 4px; }
+.search-result .sr-desc { font-size: 12px; color: var(--text-dim); }
+.search-results-container { max-height: 400px; overflow-y: auto; }
+
+/* Voice indicator */
+#voiceIndicator {
+  display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--navy-mid); border: 1.5px solid var(--blue-light);
+  border-radius: 30px; padding: 10px 24px; font-size: 14px;
+  box-shadow: var(--shadow); z-index: 200; align-items: center; gap: 10px;
+}
+#voiceIndicator.show { display: flex; }
+.voice-dots span {
+  display: inline-block; width: 8px; height: 8px; background: var(--blue-bright);
+  border-radius: 50%; margin: 0 2px; animation: voiceDot 0.8s infinite;
+}
+.voice-dots span:nth-child(2){animation-delay:.2s} .voice-dots span:nth-child(3){animation-delay:.4s}
+@keyframes voiceDot { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(2)} }
+
+/* Notification */
+.notification {
+  position: fixed; top: 60px; right: 16px; z-index: 300;
+  background: var(--navy-mid); border: 1.5px solid var(--blue-light);
+  border-radius: 12px; padding: 12px 18px; font-size: 13px;
+  box-shadow: var(--shadow); animation: notifIn .3s ease;
+  display: none;
+}
+@keyframes notifIn { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 4px; } 
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+/* Responsive tabs for left */
+.left-tabs { display: flex; border-bottom: 1px solid var(--panel-border); }
+.ltab {
+  flex: 1; padding: 8px 4px; text-align: center; cursor: pointer;
+  font-size: 10px; font-weight: 700; color: var(--text-dim); border: none;
+  background: none; font-family: 'Nunito', sans-serif; transition: color .2s;
+}
+.ltab.active { color: #fff; border-bottom: 2px solid var(--blue-light); }
+
+/* Loading */
+.loading { text-align: center; padding: 20px; color: var(--text-dim); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-stars" id="lockStars"></div>
+  <div class="lock-logo">
+    <div class="iv-icon">🏘️</div>
+    <span>Internet Village</span>
+  </div>
+  <p id="lockMsg">Bentornato! Inserisci la tua password</p>
+  <div class="lock-input-wrap">
+    <span>🔒</span>
+    <input type="password" id="pwdInput" placeholder="Password…" maxlength="32">
+    <span id="pwdToggle" onclick="togglePwd()" style="cursor:pointer">👁</span>
+  </div>
+  <button onclick="tryLogin()">Entra nel Villaggio</button>
+  <div class="err" id="lockErr"></div>
+  <p style="font-size:11px;color:#4a5580;margin-top:10px">🔒 Browser Privato • Nessun tracciamento</p>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<!-- VOICE INDICATOR -->
+<div id="voiceIndicator">
+  <span>🎤 In ascolto…</span>
+  <div class="voice-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="tb-logo">
+    <div class="icon">🏘️</div>
+    <span>Internet Village</span>
+  </div>
+  
+  <!-- Village Search Engine -->
+  <div class="tb-search">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Village Search — il tuo motore privato…" onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="search-btn" onclick="doSearch()">🔍</button>
+  </div>
+  
+  <div class="tb-right">
+    <!-- Weather -->
+    <div class="weather-badge" onclick="openModal('weatherModal')">
+      <span id="weatherIcon">☁️</span>
+      <span id="weatherTemp">–°C</span>
+      <span style="font-size:10px;color:var(--text-dim)">Ovindoli</span>
+    </div>
+    
+    <!-- Voice -->
+    <button id="voiceBtn" onclick="toggleVoice()" title="Ciao IA…">🎤</button>
+    
+    <!-- Private mode -->
+    <button class="tb-btn" id="privBtn" onclick="togglePrivate()">🛡️ Privato</button>
+    
+    <!-- Account -->
+    <button class="tb-btn" onclick="openModal('accountModal')">👤 Account</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT PANEL -->
+  <div id="leftPanel">
+    <div class="left-tabs" style="flex-shrink:0">
+      <button class="ltab active" onclick="switchLTab('news',this)">📰 Notizie</button>
+      <button class="ltab" onclick="switchLTab('apps',this)">📱 App</button>
+      <button class="ltab" onclick="switchLTab('games',this)">🎮 Giochi</button>
+    </div>
+    
+    <!-- NEWS TAB -->
+    <div id="ltab-news" style="flex:1;overflow-y:auto;padding:10px">
+      <div class="news-list" id="newsList">
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">🇮🇹</div>
+          <div class="news-content">
+            <div class="news-title">Ovindoli: neve fresca sulle piste, stagione record</div>
+            <div class="news-meta">3 min fa • Abruzzo Today</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">🤖</div>
+          <div class="news-content">
+            <div class="news-title">IA: nuovi modelli superano capacità umane nell'analisi dati</div>
+            <div class="news-meta">15 min fa • Tech Italy</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">💼</div>
+          <div class="news-content">
+            <div class="news-title">KPMG: crescita del 12% nel settore data analytics</div>
+            <div class="news-meta">1 ora fa • Business Insider IT</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">🏔️</div>
+          <div class="news-content">
+            <div class="news-title">Gran Sasso: aperte nuove aree trekking estive</div>
+            <div class="news-meta">2 ore fa • Abruzzo Web</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">⚽</div>
+          <div class="news-content">
+            <div class="news-title">Serie A: risultati e classifica aggiornata</div>
+            <div class="news-meta">3 ore fa • Gazzetta Sport</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">🌊</div>
+          <div class="news-content">
+            <div class="news-title">Energia: l'Italia raggiunge 40% da fonti rinnovabili</div>
+            <div class="news-meta">4 ore fa • Repubblica</div>
+          </div>
+        </div>
+        <div class="news-item" onclick="showNotif('🗞️ Apertura notizia…')">
+          <div class="news-thumb">🧠</div>
+          <div class="news-content">
+            <div class="news-title">Process Mining: Celonis lancia nuova versione 2026</div>
+            <div class="news-meta">5 ore fa • TechCrunch IT</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- APPS TAB -->
+    <div id="ltab-apps" style="display:none;flex:1;overflow-y:auto;padding:10px">
+      <div class="apps-grid">
+        <div class="app-icon" onclick="openApp('youtube')">
+          <div class="icon" style="background:#ff0000">▶️</div>
+          <span>YouTube</span>
+        </div>
+        <div class="app-icon" onclick="openApp('gmail')">
+          <div class="icon" style="background:#ea4335">✉️</div>
+          <span>Gmail</span>
+        </div>
+        <div class="app-icon" onclick="openApp('maps')">
+          <div class="icon" style="background:#34a853">🗺️</div>
+          <span>Maps</span>
+        </div>
+        <div class="app-icon" onclick="openApp('drive')">
+          <div class="icon" style="background:#fbbc04">💾</div>
+          <span>Drive</span>
+        </div>
+        <div class="app-icon" onclick="openApp('spotify')">
+          <div class="icon" style="background:#1db954">🎵</div>
+          <span>Spotify</span>
+        </div>
+        <div class="app-icon" onclick="openApp('twitter')">
+          <div class="icon" style="background:#000">✗</div>
+          <span>X/Twitter</span>
+        </div>
+        <div class="app-icon" onclick="openApp('linkedin')">
+          <div class="icon" style="background:#0077b5">💼</div>
+          <span>LinkedIn</span>
+        </div>
+        <div class="app-icon" onclick="openApp('wiki')">
+          <div class="icon" style="background:#555">📖</div>
+          <span>Wikipedia</span>
+        </div>
+        <div class="app-icon" onclick="openApp('translate')">
+          <div class="icon" style="background:#4285f4">🌐</div>
+          <span>Traduttore</span>
+        </div>
+        <div class="app-icon" onclick="openApp('calc')">
+          <div class="icon" style="background:#ff6b35">🧮</div>
+          <span>Calcola</span>
+        </div>
+        <div class="app-icon" onclick="openApp('notes')">
+          <div class="icon" style="background:#f7c948">📝</div>
+          <span>Note</span>
+        </div>
+        <div class="app-icon" onclick="openApp('vr')">
+          <div class="icon" style="background:linear-gradient(135deg,#6c3cff,#a855f7)">🥽</div>
+          <span>VR Ovindoli</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- GAMES TAB -->
+    <div id="ltab-games" style="display:none;flex:1;overflow-y:auto;padding:10px">
+      <div class="games-list">
+        <div class="game-item" onclick="openGame('snake')">
+          <div class="game-icon" style="background:#2ecc71">🐍</div>
+          <div class="game-info">
+            <div class="game-name">Village Snake</div>
+            <div class="game-genre">Arcade</div>
+          </div>
+          <button class="play-btn">▶ Gioca</button>
+        </div>
+        <div class="game-item" onclick="openGame('breakout')">
+          <div class="game-icon" style="background:#e74c3c">🧱</div>
+          <div class="game-info">
+            <div class="game-name">Breakout Village</div>
+            <div class="game-genre">Classico</div>
+          </div>
+          <button class="play-btn">▶ Gioca</button>
+        </div>
+        <div class="game-item" onclick="openGame('memory')">
+          <div class="game-icon" style="background:#9b59b6">🧩</div>
+          <div class="game-info">
+            <div class="game-name">Memory Cards</div>
+            <div class="game-genre">Puzzle</div>
+          </div>
+          <button class="play-btn">▶ Gioca</button>
+        </div>
+        <div class="game-item" onclick="openGame('flappy')">
+          <div class="game-icon" style="background:#f39c12">🐦</div>
+          <div class="game-info">
+            <div class="game-name">Flappy Village</div>
+            <div class="game-genre">Skill</div>
+          </div>
+          <button class="play-btn">▶ Gioca</button>
+        </div>
+        <div class="game-item" onclick="openGame('quiz')">
+          <div class="game-icon" style="background:#3498db">❓</div>
+          <div class="game-info">
+            <div class="game-name">Quiz Abruzzo</div>
+            <div class="game-genre">Trivia</div>
+          </div>
+          <button class="play-btn">▶ Gioca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER PANEL - VILLAGE VIEW -->
+  <div id="centerPanel">
+    <div class="village-bg"></div>
+    
+    <!-- Stars in sky -->
+    <div id="skyStars"></div>
+    
+    <!-- Clouds -->
+    <div class="cloud" style="width:120px;height:30px;top:8%;left:5%;animation-duration:40s"></div>
+    <div class="cloud" style="width:80px;height:20px;top:15%;left:20%;animation-duration:55s;animation-delay:-15s"></div>
+    <div class="cloud" style="width:100px;height:25px;top:6%;left:50%;animation-duration:45s;animation-delay:-25s"></div>
+    
+    <!-- Mountains -->
+    <div style="position:absolute;bottom:32%;left:5%;width:0;height:0;border-left:80px solid transparent;border-right:80px solid transparent;border-bottom:120px solid rgba(40,60,100,0.7)"></div>
+    <div style="position:absolute;bottom:32%;left:12%;width:0;height:0;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:90px solid rgba(50,70,120,0.5)"></div>
+    <div style="position:absolute;bottom:32%;right:5%;width:0;height:0;border-left:100px solid transparent;border-right:100px solid transparent;border-bottom:140px solid rgba(35,55,90,0.7)"></div>
+    <div style="position:absolute;bottom:32%;right:18%;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:100px solid rgba(45,65,110,0.5)"></div>
+    
+    <!-- Village ground -->
+    <div class="village-ground">
+      <div class="road">
+        <div class="road-line" style="height:30%;bottom:10%"></div>
+        <div class="road-line" style="height:20%;bottom:50%"></div>
+      </div>
+    </div>
+    
+    <!-- Houses -->
+    <div class="village-houses">
+      <div class="house-wrap" onclick="openApp('youtube')">
+        <div class="house-label">📺 Video</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #e74c3c"></div>
+          <div class="house-body" style="background:#c0392b">
+            <div class="house-chimney"></div>
+            <span class="house-smoke">💨</span>
+            <div class="house-icon">▶️</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Casa Video</strong>YouTube & Streaming</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openModal('mailModal')">
+        <div class="house-label">📬 Mail</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #3498db"></div>
+          <div class="house-body" style="background:#2980b9">
+            <div class="house-icon">✉️</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Ufficio Postale</strong>Village Mail Privato</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openApp('maps')">
+        <div class="house-label">🗺️ Mappa</div>
+        <div class="house" style="transform:scale(1.15)">
+          <div class="house-roof" style="border-bottom:55px solid #27ae60"></div>
+          <div class="house-body" style="background:#229954;height:65px">
+            <div class="house-chimney"></div>
+            <span class="house-smoke">💨</span>
+            <div class="house-icon">🗺️</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Municipio</strong>Mappe & Navigazione</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openModal('shopModal')">
+        <div class="house-label">🛒 Shop</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #f39c12"></div>
+          <div class="house-body" style="background:#d68910">
+            <div class="house-icon">🛍️</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Negozio Village</strong>Tech Products Shop</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openApp('spotify')">
+        <div class="house-label">🎵 Musica</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #1db954"></div>
+          <div class="house-body" style="background:#158a3e">
+            <div class="house-icon">🎵</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Casa della Musica</strong>Spotify & Audio</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openModal('vrModal')">
+        <div class="house-label">🥽 VR</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #9b59b6"></div>
+          <div class="house-body" style="background:#7d3c98">
+            <div class="house-icon">🥽</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Torre VR</strong>Realtà Virtuale Ovindoli</div>
+      </div>
+      
+      <div class="house-wrap" onclick="openGame('snake')">
+        <div class="house-label">🎮 Giochi</div>
+        <div class="house">
+          <div class="house-roof" style="border-bottom:45px solid #e67e22"></div>
+          <div class="house-body" style="background:#ca6f1e">
+            <div class="house-icon">🎮</div>
+            <div class="house-door"></div>
+          </div>
+        </div>
+        <div class="house-tooltip"><strong>Sala Giochi</strong>Games & Divertimento</div>
+      </div>
+    </div>
+    
+    <!-- Weather overlay -->
+    <div class="village-weather">
+      <div class="city">📍 Ovindoli, Abruzzo</div>
+      <div class="temp" id="villageTemp"><span id="vWeatherIcon">⛄</span> <span id="vTemp">–°</span></div>
+      <div class="condition" id="vCondition">Caricamento…</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:4px" id="vHumidity"></div>
+    </div>
+    
+    <!-- VR Button -->
+    <button class="vr-btn" onclick="openModal('vrModal')">🥽 Entra in VR Ovindoli</button>
+    
+    <!-- Privacy badge -->
+    <div class="privacy-badge">🛡️ Modalità Privata Attiva — Nessun Tracciamento</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="rightPanel">
+    <!-- AI Chat -->
+    <div class="panel-section ai-chat-panel" style="flex:0 0 auto">
+      <div class="panel-title">
+        🤖 AI Chat
+        <span style="font-size:10px;color:var(--green)">● Online</span>
+      </div>
+      <div class="ai-chat-messages" id="aiMessages">
+        <div class="ai-msg bot">Ciao! Sono l'assistente IA di Village. Come posso aiutarti? Puoi anche chiamarmi con <strong>"Ciao IA…"</strong> 🎤</div>
+      </div>
+      <div class="ai-chat-input">
+        <input type="text" id="aiInput" placeholder="Scrivi o usa 🎤…" onkeydown="if(event.key==='Enter')sendAI()">
+        <button onclick="sendAI()">➤</button>
+      </div>
+    </div>
+    
+    <!-- Right tabs -->
+    <div class="right-tabs">
+      <button class="rtab active" onclick="switchRTab('mail',this)">📬 Mail</button>
+      <button class="rtab" onclick="switchRTab('shop',this)">🛒 Shop</button>
+      <button class="rtab" onclick="switchRTab('chat',this)">💬 Chat</button>
+    </div>
+    
+    <!-- MAIL TAB -->
+    <div id="rtab-mail" class="mail-panel">
+      <button class="mail-compose-btn" onclick="openModal('composeModal')">✍️ Nuovo Messaggio</button>
+      <div class="mail-list">
+        <div class="mail-item unread" onclick="openMail('Marco','Aggiornamento progetto','Ciao Alberto, hai novità sul progetto IC Group? Sono curioso dei progressi!')">
+          <span class="mail-time">2 min</span>
+          <div class="mail-from">📧 Marco Rossi</div>
+          <div class="mail-subject">Aggiornamento progetto IC Group</div>
+          <div class="mail-preview">Ciao Alberto, hai novità sul progetto…</div>
+        </div>
+        <div class="mail-item unread" onclick="openMail('Università Palermo','Lezione Data Science','Gentile Prof., la confermiamo per il 15 marzo per la lezione su ML!')">
+          <span class="mail-time">1 ora</span>
+          <div class="mail-from">🎓 Università Palermo</div>
+          <div class="mail-subject">Lezione Data Science — Conferma</div>
+          <div class="mail-preview">Gentile Prof., la confermiamo…</div>
+        </div>
+        <div class="mail-item" onclick="openMail('KPMG Team','Sprint Review','Riepilogo dello sprint review di ieri. Ottimo lavoro a tutti!')">
+          <span class="mail-time">3 ore</span>
+          <div class="mail-from">💼 KPMG Team</div>
+          <div class="mail-subject">Sprint Review — Note</div>
+          <div class="mail-preview">Riepilogo dello sprint review…</div>
+        </div>
+        <div class="mail-item" onclick="openMail('Spindox','RFQ Aftersales','Abbiamo ricevuto la documentazione, ottima presentazione!')">
+          <span class="mail-time">ieri</span>
+          <div class="mail-from">🏢 Spindox</div>
+          <div class="mail-subject">RFQ Aftersales — Feedback</div>
+          <div class="mail-preview">Abbiamo ricevuto la documentazione…</div>
+        </div>
+        <div class="mail-item" onclick="openMail('Village','Benvenuto!','Benvenuto in Internet Village! Il tuo spazio digitale privato è pronto.')">
+          <span class="mail-time">oggi</span>
+          <div class="mail-from">🏘️ Internet Village</div>
+          <div class="mail-subject">Benvenuto nel tuo Villaggio!</div>
+          <div class="mail-preview">Il tuo spazio digitale privato…</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SHOP TAB -->
+    <div id="rtab-shop" style="display:none;flex:1;overflow:hidden;display:none;flex-direction:column">
+      <div style="padding:8px;border-bottom:1px solid var(--panel-border)">
+        <input style="width:100%;background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);border-radius:8px;color:#fff;padding:7px 10px;font-size:12px;font-family:'Nunito',sans-serif;outline:none" placeholder="🔍 Cerca prodotti…" oninput="filterShop(this.value)">
+      </div>
+      <div class="shop-products" id="shopGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+    
+    <!-- CHAT TAB -->
+    <div id="rtab-chat" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+      <div style="padding:8px;border-bottom:1px solid var(--panel-border);font-size:11px;color:var(--text-dim)">
+        💬 Chat Private via Village Mail
+      </div>
+      <div style="padding:8px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1" id="chatContacts">
+        <div class="mail-item" onclick="openChatWith('Marco','🟢')">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px">👤</span>
+            <div>
+              <div class="mail-from">Marco <span style="color:#2ecc71;font-size:10px">● online</span></div>
+              <div class="mail-preview">Aspetto tue news sul progetto!</div>
+            </div>
+          </div>
+        </div>
+        <div class="mail-item" onclick="openChatWith('Laura','🟡')">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px">👤</span>
+            <div>
+              <div class="mail-from">Laura <span style="color:#f39c12;font-size:10px">● assente</span></div>
+              <div class="mail-preview">Vediamoci domani!</div>
+            </div>
+          </div>
+        </div>
+        <div class="mail-item" onclick="openChatWith('Team KPMG','🟢')">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px">👥</span>
+            <div>
+              <div class="mail-from">Team KPMG <span style="color:#2ecc71;font-size:10px">● 3 online</span></div>
+              <div class="mail-preview">Sprint review alle 15:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Weather Modal -->
+<div class="modal-overlay" id="weatherModal">
+  <div class="modal" style="min-width:320px">
+    <h2>☁️ Meteo Ovindoli <button class="modal-close" onclick="closeModal('weatherModal')">✕</button></h2>
+    <div id="weatherFull" style="display:flex;flex-direction:column;gap:12px">
+      <div style="text-align:center;padding:20px;background:rgba(255,255,255,0.05);border-radius:12px">
+        <div style="font-size:60px" id="wIcon">⛄</div>
+        <div style="font-size:42px;font-weight:800" id="wTemp">–°C</div>
+        <div style="color:var(--text-dim)" id="wDesc">Caricamento…</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text-dim)">UMIDITÀ</div>
+          <div style="font-size:20px;font-weight:700" id="wHum">–%</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text-dim)">VENTO</div>
+          <div style="font-size:20px;font-weight:700" id="wWind">– km/h</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text-dim)">PERCEPITA</div>
+          <div style="font-size:20px;font-weight:700" id="wFeel">–°C</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:10px;color:var(--text-dim)">QUOTA</div>
+          <div style="font-size:20px;font-weight:700">1375m</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);text-align:center">📍 Ovindoli, L'Aquila, Abruzzo</div>
+    </div>
+  </div>
+</div>
+
+<!-- Account Modal -->
+<div class="modal-overlay" id="accountModal">
+  <div class="modal">
+    <h2>👤 Il Tuo Account <button class="modal-close" onclick="closeModal('accountModal')">✕</button></h2>
+    <div class="account-info">
+      <div class="account-avatar">👤</div>
+      <div style="text-align:center">
+        <div style="font-size:20px;font-weight:800" id="accName">Alberto</div>
+        <div style="color:var(--text-dim);font-size:13px">Membro Village Premium</div>
+      </div>
+      <div class="account-field">
+        <label>Username</label>
+        <span id="accUser">alberto_village</span>
+      </div>
+      <div class="account-field">
+        <label>Email Village</label>
+        <span>alberto@villagemail.iv</span>
+      </div>
+      <div class="account-field">
+        <label>Modalità</label>
+        <span style="color:var(--green)">🛡️ Browser Privato Attivo</span>
+      </div>
+      <div class="account-field">
+        <label>Accessi</label>
+        <span id="accLogins">1 accesso oggi</span>
+      </div>
+      <button onclick="logout()" style="background:#e74c3c;border:none;color:#fff;padding:12px;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;width:100%">🚪 Esci dal Villaggio</button>
+    </div>
+  </div>
+</div>
+
+<!-- VR Modal -->
+<div class="modal-overlay" id="vrModal">
+  <div class="modal" style="min-width:600px;max-width:700px">
+    <h2>🥽 Ovindoli VR — Villaggio 3D <button class="modal-close" onclick="closeModal('vrModal')">✕</button></h2>
+    <div class="vr-scene" id="vrScene">
+      <!-- VR rendered by canvas -->
+      <canvas id="vrCanvas" width="640" height="280"></canvas>
+      <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,0.5)">
+        Usa le frecce per muoverti • Clicca sulle case per aprire le app
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">
+      <button onclick="vrNavigate('youtube')" style="background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);color:#fff;padding:10px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px">▶️ Video</button>
+      <button onclick="vrNavigate('mail')" style="background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);color:#fff;padding:10px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px">✉️ Mail</button>
+      <button onclick="vrNavigate('shop')" style="background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);color:#fff;padding:10px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px">🛒 Shop</button>
+      <button onclick="vrNavigate('games')" style="background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);color:#fff;padding:10px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px">🎮 Giochi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mail Modal -->
+<div class="modal-overlay" id="mailModal">
+  <div class="modal" style="min-width:500px">
+    <h2 id="mailModalTitle">📬 Mail <button class="modal-close" onclick="closeModal('mailModal')">✕</button></h2>
+    <div id="mailModalBody" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:16px;font-size:13px;line-height:1.7;margin-bottom:12px"></div>
+    <button onclick="openModal('composeModal');closeModal('mailModal')" style="background:var(--blue);border:none;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700">↩️ Rispondi</button>
+  </div>
+</div>
+
+<!-- Compose Modal -->
+<div class="modal-overlay" id="composeModal">
+  <div class="modal" style="min-width:480px">
+    <h2>✍️ Nuovo Messaggio <button class="modal-close" onclick="closeModal('composeModal')">✕</button></h2>
+    <div class="compose-form">
+      <input type="text" id="compTo" placeholder="A: (username@villagemail.iv)">
+      <input type="text" id="compSubject" placeholder="Oggetto">
+      <textarea id="compBody" placeholder="Scrivi il tuo messaggio…"></textarea>
+      <button onclick="sendMail()">📤 Invia via Village Mail</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shop Modal -->
+<div class="modal-overlay" id="shopModal">
+  <div class="modal" style="min-width:500px;max-height:80vh">
+    <h2>🛒 Village Shop <button class="modal-close" onclick="closeModal('shopModal')">✕</button></h2>
+    <div style="overflow-y:auto;max-height:60vh">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="shopModalGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Game Modal -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal" style="min-width:500px">
+    <h2 id="gameTitle">🎮 Gioco <button class="modal-close" onclick="closeModal('gameModal');stopGame()">✕</button></h2>
+    <div class="game-area" id="gameArea" style="height:400px">
+      <canvas id="gameCanvas" width="460" height="380"></canvas>
+    </div>
+    <div id="gameInfo" style="margin-top:10px;text-align:center;font-size:13px;color:var(--text-dim)"></div>
+  </div>
+</div>
+
+<!-- Search Results Modal -->
+<div class="modal-overlay" id="searchModal">
+  <div class="modal" style="min-width:600px;max-width:700px">
+    <h2>🔍 Village Search <button class="modal-close" onclick="closeModal('searchModal')">✕</button></h2>
+    <div style="margin-bottom:12px;font-size:12px;color:var(--text-dim)">
+      Risultati per: <strong id="searchQueryDisplay" style="color:#fff"></strong>
+      <span style="color:var(--green);margin-left:8px">🛡️ Ricerca Privata</span>
+    </div>
+    <div class="search-results-container" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- Chat Modal -->
+<div class="modal-overlay" id="chatModal">
+  <div class="modal" style="min-width:420px">
+    <h2 id="chatModalTitle">💬 Chat <button class="modal-close" onclick="closeModal('chatModal')">✕</button></h2>
+    <div id="chatMessages" style="height:250px;overflow-y:auto;background:rgba(255,255,255,0.03);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+    </div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="chatInput" style="flex:1;background:rgba(255,255,255,0.07);border:1px solid var(--panel-border);border-radius:8px;color:#fff;padding:9px;font-size:13px;font-family:'Nunito',sans-serif;outline:none" placeholder="Messaggio…" onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()" style="background:var(--blue);border:none;color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:15px">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let password = localStorage.getItem('iv_password') || null;
+let isFirstTime = !password;
+let privateMode = true;
+let currentGame = null;
+let gameRunning = false;
+let currentChatPerson = '';
+let weatherData = { temp: -2, icon: '❄️', desc: 'Neve', humidity: 78, wind: 25, feel: -7 };
+
+const PRODUCTS = [
+  {icon:'💻',name:'MacBook Air M3',price:'€1.299'},
+  {icon:'📱',name:'iPhone 16 Pro',price:'€1.199'},
+  {icon:'🎧',name:'AirPods Pro 2',price:'€279'},
+  {icon:'⌚',name:'Apple Watch S9',price:'€429'},
+  {icon:'🖥️',name:'Monitor 4K 27"',price:'€449'},
+  {icon:'⌨️',name:'Tastiera Mech.',price:'€149'},
+  {icon:'🖱️',name:'Mouse Wireless',price:'€79'},
+  {icon:'💾',name:'SSD 2TB NVMe',price:'€189'},
+  {icon:'🔋',name:'Powerbank 20K',price:'€59'},
+  {icon:'📷',name:'Webcam 4K',price:'€129'},
+  {icon:'🔊',name:'Speaker BT',price:'€89'},
+  {icon:'🎮',name:'Controller Pro',price:'€69'},
+  {icon:'🌐',name:'Router WiFi 6',price:'€199'},
+  {icon:'💡',name:'Smart Bulb Set',price:'€49'},
+  {icon:'📡',name:'VR Headset',price:'€399'},
+  {icon:'🖨️',name:'Stampante Laser',price:'€239'},
+  {icon:'🔌',name:'Hub USB-C 7in1',price:'€59'},
+  {icon:'📺',name:'TV OLED 55"',price:'€1.499'},
+  {icon:'🤖',name:'Robot Aspirapol.',price:'€349'},
+  {icon:'🎙️',name:'Microfono USB',price:'€119'},
+];
+
+// ===== INIT STARS =====
+function createStars(containerId, n) {
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  for(let i=0;i<n;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2+1;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*60}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+}
+function createSkyStars(){
+  const c = document.getElementById('skyStars');
+  if(!c) return;
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className = 'sky-star';
+    const size = Math.random()*2+0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*35}%;left:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*4}s;position:absolute`;
+    c.appendChild(s);
+  }
+}
+createStars('lockStars', 80);
+createSkyStars();
+
+// ===== SHOP =====
+function renderShop() {
+  const g = document.getElementById('shopGrid');
+  const mg = document.getElementById('shopModalGrid');
+  if(g) g.innerHTML = PRODUCTS.map(p=>`
+    <div class="product-card" onclick="buyProduct('${p.name}')">
+      <div class="prod-icon">${p.icon}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-price">${p.price}</div>
+    </div>`).join('');
+  if(mg) mg.innerHTML = PRODUCTS.map(p=>`
+    <div class="product-card" onclick="buyProduct('${p.name}')">
+      <div class="prod-icon" style="font-size:36px;margin-bottom:6px">${p.icon}</div>
+      <div class="prod-name" style="font-size:12px">${p.name}</div>
+      <div class="prod-price" style="font-size:14px">${p.price}</div>
+      <button onclick="event.stopPropagation();buyProduct('${p.name}')" style="margin-top:8px;background:var(--accent);border:none;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;width:100%">Acquista</button>
+    </div>`).join('');
+}
+function filterShop(v){
+  const p = PRODUCTS.filter(x=>x.name.toLowerCase().includes(v.toLowerCase()));
+  const g = document.getElementById('shopGrid');
+  if(g) g.innerHTML = p.map(p=>`<div class="product-card" onclick="buyProduct('${p.name}')"><div class="prod-icon">${p.icon}</div><div class="prod-name">${p.name}</div><div class="prod-price">${p.price}</div></div>`).join('');
+}
+function buyProduct(name){ showNotif(`🛒 "${name}" aggiunto al carrello!`); }
+renderShop();
+
+// ===== LOCK SCREEN =====
+function checkFirstTime(){
+  if(isFirstTime){
+    document.getElementById('lockMsg').textContent='Benvenuto! Scegli la tua password per Village';
+    document.getElementById('lockErr').textContent='Prima volta? Imposta una password sicura';
+  }
+}
+checkFirstTime();
+
+function togglePwd(){
+  const i=document.getElementById('pwdInput');
+  i.type=i.type==='password'?'text':'password';
+}
+
+function tryLogin(){
+  const v=document.getElementById('pwdInput').value.trim();
+  const err=document.getElementById('lockErr');
+  if(!v){err.textContent='Inserisci una password'; return;}
+  if(isFirstTime){
+    if(v.length<4){err.textContent='Password troppo corta (min 4 caratteri)'; return;}
+    localStorage.setItem('iv_password',v);
+    password=v; isFirstTime=false;
+    showNotif('🔒 Password impostata con successo!');
+  } else {
+    if(v!==password){err.textContent='❌ Password errata'; return;}
+  }
+  const ls=document.getElementById('lockScreen');
+  ls.style.transition='opacity .5s';
+  ls.style.opacity='0';
+  setTimeout(()=>ls.style.display='none',500);
+  loadWeather();
+}
+
+document.getElementById('pwdInput').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
+
+function logout(){
+  closeModal('accountModal');
+  const ls=document.getElementById('lockScreen');
+  ls.style.display='flex'; ls.style.opacity='0';
+  setTimeout(()=>{ls.style.transition='opacity .5s';ls.style.opacity='1';},50);
+  document.getElementById('pwdInput').value='';
+  document.getElementById('lockErr').textContent='';
+}
+
+// ===== WEATHER =====
+function loadWeather(){
+  // Simulate weather for Ovindoli (mountain town, often cold/snowy)
+  const conditions = [
+    {temp:-2,icon:'❄️',desc:'Neve',humidity:80,wind:28,feel:-8},
+    {temp:3,icon:'🌨️',desc:'Nevicate leggere',humidity:75,wind:20,feel:-2},
+    {temp:8,icon:'⛅',desc:'Parzialmente nuvoloso',humidity:60,wind:15,feel:5},
+    {temp:12,icon:'☀️',desc:'Soleggiato',humidity:45,wind:10,feel:10},
+    {temp:1,icon:'🌬️',desc:'Ventoso e freddo',humidity:70,wind:35,feel:-5},
+  ];
+  weatherData = conditions[Math.floor(Math.random()*conditions.length)];
+  updateWeatherUI();
+}
+
+function updateWeatherUI(){
+  const d=weatherData;
+  document.getElementById('weatherIcon').textContent=d.icon;
+  document.getElementById('weatherTemp').textContent=d.temp+'°C';
+  document.getElementById('vWeatherIcon').textContent=d.icon;
+  document.getElementById('vTemp').textContent=d.temp+'°';
+  document.getElementById('vCondition').textContent=d.desc;
+  document.getElementById('vHumidity').textContent=`💧 ${d.humidity}% • 💨 ${d.wind} km/h`;
+  document.getElementById('wIcon').textContent=d.icon;
+  document.getElementById('wTemp').textContent=d.temp+'°C';
+  document.getElementById('wDesc').textContent=d.desc;
+  document.getElementById('wHum').textContent=d.humidity+'%';
+  document.getElementById('wWind').textContent=d.wind+' km/h';
+  document.getElementById('wFeel').textContent=d.feel+'°C';
+}
+
+// ===== MODALS =====
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='vrModal') initVR();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+
+// ===== TABS =====
+function switchLTab(name, btn){
+  ['news','apps','games'].forEach(t=>{
+    const el=document.getElementById('ltab-'+t);
+    if(el) el.style.display=t===name?'block':'none';
+  });
+  document.querySelectorAll('.ltab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function switchRTab(name, btn){
+  ['mail','shop','chat'].forEach(t=>{
+    const el=document.getElementById('rtab-'+t);
+    if(el){ el.style.display=t===name?'flex':'none'; }
+  });
+  document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+// Init right tab mail display
+document.getElementById('rtab-mail').style.display='flex';
+
+// ===== NOTIFICATIONS =====
+let notifTimeout;
+function showNotif(msg){
+  const n=document.getElementById('notification');
+  n.textContent=msg; n.style.display='block';
+  clearTimeout(notifTimeout);
+  notifTimeout=setTimeout(()=>n.style.display='none',3000);
+}
+
+// ===== APP LAUNCHER =====
+const APP_URLS = {
+  youtube:'https://youtube.com',
+  gmail:'https://mail.google.com',
+  maps:'https://maps.google.com',
+  drive:'https://drive.google.com',
+  spotify:'https://open.spotify.com',
+  twitter:'https://x.com',
+  linkedin:'https://linkedin.com',
+  wiki:'https://it.wikipedia.org',
+  translate:'https://translate.google.com',
+  calc:'calc',
+  notes:'notes',
+  vr:'vr',
+};
+function openApp(app){
+  if(app==='vr'){openModal('vrModal');return;}
+  if(app==='calc'){showNotif('🧮 Calcolatrice: '+prompt('Calcola:','2+2'));return;}
+  if(app==='notes'){
+    const note=document.getElementById('notes_content')||'';
+    alert('📝 Note Village\n\n'+localStorage.getItem('iv_notes'||'(vuoto)'));
+    return;
+  }
+  const url=APP_URLS[app];
+  if(url) window.open(url,'_blank');
+  showNotif(`🚀 Apertura ${app}…`);
+}
+
+// ===== PRIVATE MODE =====
+function togglePrivate(){
+  privateMode=!privateMode;
+  const btn=document.getElementById('privBtn');
+  btn.textContent=privateMode?'🛡️ Privato':'👁️ Standard';
+  btn.classList.toggle('active',privateMode);
+  showNotif(privateMode?'🛡️ Modalità privata attivata':'⚠️ Modalità standard');
+}
+
+// ===== SEARCH ENGINE =====
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim();
+  if(!q) return;
+  openModal('searchModal');
+  document.getElementById('searchQueryDisplay').textContent=q;
+  
+  // Simulate Village search results
+  const results = generateSearchResults(q);
+  const container=document.getElementById('searchResults');
+  container.innerHTML = results.map(r=>`
+    <div class="search-result" onclick="window.open('${r.url}','_blank')">
+      <div class="sr-title">${r.title}</div>
+      <div class="sr-url">🛡️ ${r.url}</div>
+      <div class="sr-desc">${r.desc}</div>
+    </div>`).join('');
+}
+
+function generateSearchResults(q){
+  const base=[
+    {title:`${q} — Wikipedia`,url:`https://it.wikipedia.org/wiki/${encodeURIComponent(q)}`,desc:`Leggi l'articolo completo su ${q} su Wikipedia, l'enciclopedia libera.`},
+    {title:`${q} - Ultime notizie`,url:`https://www.google.com/search?q=${encodeURIComponent(q)}&hl=it`,desc:`Le ultime news e aggiornamenti su ${q} dalle principali fonti italiane e internazionali.`},
+    {title:`${q} su YouTube`,url:`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,desc:`Guarda i migliori video su ${q}. Tutorial, documentari e molto altro.`},
+    {title:`Acquista ${q} — Village Shop`,url:'#',desc:`Trova i migliori prodotti relativi a ${q} nel Village Shop. Spedizione veloce e sicura.`},
+    {title:`${q} — Reddit discussioni`,url:`https://www.reddit.com/search/?q=${encodeURIComponent(q)}`,desc:`Scopri cosa pensa la community di ${q}. Forum, opinioni e discussioni approfondite.`},
+    {title:`Immagini di ${q}`,url:`https://images.google.com/search?q=${encodeURIComponent(q)}`,desc:`Galleria immagini di alta qualità su ${q}. Ricerca privata, nessun tracciamento.`},
+  ];
+  return base;
+}
+
+// ===== AI CHAT =====
+const AI_RESPONSES = {
+  'ciao':['Ciao! Come posso aiutarti oggi nel Village?','Ciao Alberto! Cosa posso fare per te?'],
+  'meteo':['Il meteo a Ovindoli oggi: '+(() => {return weatherData.temp+'°C, '+weatherData.desc;})(),'Condizioni a Ovindoli: freddo e montano! 🏔️'],
+  'notizie':['Le ultime notizie sono nel pannello a sinistra! 📰','Controlla il tab Notizie per i titoli più freschi!'],
+  'shop':['Il Village Shop ha 20+ prodotti tech! Vai nel tab Shop 🛒','Trovi tutto nel nostro negozio: laptop, phone, gadget!'],
+  'mail':['Hai messaggi in arrivo! Controlla il Village Mail 📬','Puoi inviare messaggi privati via Village Mail 🔒'],
+  'default':['Capito! Come posso aiutarti?','Interessante! Dimmi di più.','Sono qui per aiutarti nel Village! 🏘️','Ottima domanda! Fammi pensare… nel Village puoi fare tantissimo!'],
+};
+
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  addAIMessage(msg,'user');
+  inp.value='';
+  setTimeout(()=>{
+    const lower=msg.toLowerCase();
+    let reply=null;
+    for(const key in AI_RESPONSES){
+      if(lower.includes(key)){reply=AI_RESPONSES[key];break;}
+    }
+    if(!reply) reply=AI_RESPONSES.default;
+    addAIMessage(reply[Math.floor(Math.random()*reply.length)],'bot');
+  },600);
+}
+
+function addAIMessage(text,type){
+  const msgs=document.getElementById('aiMessages');
+  const d=document.createElement('div');
+  d.className='ai-msg '+type;
+  d.textContent=text;
+  msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ===== VOICE =====
+let voiceListening=false;
+let recognitionActive=false;
+let wakeWordMode=false;
+
+function toggleVoice(){
+  if(voiceListening) stopVoice();
+  else startVoice();
+}
+
+function startVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    showNotif('⚠️ Riconoscimento vocale non supportato');
+    // Simulate for demo
+    simulateVoice();
+    return;
+  }
+  voiceListening=true;
+  document.getElementById('voiceBtn').classList.add('listening');
+  document.getElementById('voiceIndicator').classList.add('show');
+  
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const rec=new SR();
+  rec.lang='it-IT'; rec.continuous=false; rec.interimResults=false;
+  rec.onresult=e=>{
+    const t=e.results[0][0].transcript.toLowerCase();
+    handleVoiceCommand(t);
+  };
+  rec.onend=()=>stopVoice();
+  rec.onerror=()=>stopVoice();
+  rec.start();
+}
+
+function simulateVoice(){
+  voiceListening=true;
+  document.getElementById('voiceBtn').classList.add('listening');
+  document.getElementById('voiceIndicator').classList.add('show');
+  setTimeout(()=>{
+    handleVoiceCommand('ciao ia apri le notizie');
+    stopVoice();
+  },2000);
+}
+
+function stopVoice(){
+  voiceListening=false;
+  document.getElementById('voiceBtn').classList.remove('listening');
+  document.getElementById('voiceIndicator').classList.remove('show');
+}
+
+function handleVoiceCommand(text){
+  showNotif('🎤 Sentito: "'+text+'"');
+  const t=text.toLowerCase();
+  
+  if(t.includes('ciao ia')||t.includes('ciao i.a')){
+    const cmd=t.replace('ciao ia','').replace('ciao i.a','').trim();
+    if(cmd) processVoiceAction(cmd);
+    else addAIMessage('Ciao! Come posso aiutarti?','bot');
+    return;
+  }
+  processVoiceAction(t);
+}
+
+function processVoiceAction(cmd){
+  if(cmd.includes('notizie')){switchLTab('news',document.querySelectorAll('.ltab')[0]);showNotif('📰 Apertura notizie');}
+  else if(cmd.includes('meteo')){openModal('weatherModal');}
+  else if(cmd.includes('mail')){switchRTab('mail',document.querySelectorAll('.rtab')[0]);}
+  else if(cmd.includes('shop')){openModal('shopModal');}
+  else if(cmd.includes('gioc')){switchLTab('games',document.querySelectorAll('.ltab')[2]);}
+  else if(cmd.includes('vr')){openModal('vrModal');}
+  else { addAIMessage('Ho sentito: "'+cmd+'". Come posso aiutarti?','bot'); }
+}
+
+// ===== MAIL =====
+function openMail(from, subj, body){
+  document.getElementById('mailModalTitle').textContent='📬 Da: '+from;
+  document.getElementById('mailModalBody').innerHTML=`<strong>${subj}</strong><br><br>${body}`;
+  openModal('mailModal');
+}
+
+function sendMail(){
+  const to=document.getElementById('compTo').value;
+  const subj=document.getElementById('compSubject').value;
+  if(!to||!subj){showNotif('⚠️ Compila tutti i campi');return;}
+  closeModal('composeModal');
+  showNotif('📤 Messaggio inviato a '+to+' via Village Mail!');
+  document.getElementById('compTo').value='';
+  document.getElementById('compSubject').value='';
+  document.getElementById('compBody').value='';
+}
+
+// ===== CHAT =====
+let chatHistory={};
+function openChatWith(name,status){
+  currentChatPerson=name;
+  if(!chatHistory[name]) chatHistory[name]=[];
+  document.getElementById('chatModalTitle').textContent='💬 Chat con '+name+' '+status;
+  renderChatMessages();
+  openModal('chatModal');
+}
+
+function renderChatMessages(){
+  const msgs=document.getElementById('chatMessages');
+  const history=chatHistory[currentChatPerson]||[];
+  if(history.length===0){
+    msgs.innerHTML=`<div style="color:var(--text-dim);font-size:12px;text-align:center">Inizio della chat con ${currentChatPerson}. Tutti i messaggi sono privati e criptati via Village Mail 🔒</div>`;
+  } else {
+    msgs.innerHTML=history.map(m=>`
+      <div style="max-width:80%;padding:8px 12px;border-radius:10px;font-size:12px;${m.type==='sent'?'background:var(--blue);align-self:flex-end;border-radius:10px 2px 10px 10px':'background:rgba(255,255,255,0.08);align-self:flex-start;border-radius:2px 10px 10px 10px'}">${m.text}</div>`).join('');
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+}
+
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  if(!chatHistory[currentChatPerson]) chatHistory[currentChatPerson]=[];
+  chatHistory[currentChatPerson].push({type:'sent',text:msg});
+  inp.value='';
+  renderChatMessages();
+  // Simulate reply
+  setTimeout(()=>{
+    const replies=['Capito!','Ok!','Sì, ci sono 👍','Perfetto, ti rispondo subito!','Grazie!'];
+    chatHistory[currentChatPerson].push({type:'recv',text:replies[Math.floor(Math.random()*replies.length)]});
+    renderChatMessages();
+  },1200);
+}
+
+// ===== VR =====
+function initVR(){
+  const canvas=document.getElementById('vrCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  drawVR(ctx,canvas.width,canvas.height);
+}
+
+function drawVR(ctx,W,H){
+  // Sky gradient
+  const sky=ctx.createLinearGradient(0,0,0,H*0.7);
+  sky.addColorStop(0,'#0a1535');
+  sky.addColorStop(0.5,'#1a3070');
+  sky.addColorStop(1,'#2a5020');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  
+  // Stars
+  ctx.fillStyle='#fff';
+  for(let i=0;i<40;i++){
+    const s=Math.random()*1.5+0.5;
+    ctx.beginPath(); ctx.arc(Math.random()*W,Math.random()*H*0.4,s,0,Math.PI*2); ctx.fill();
+  }
+  
+  // Mountains
+  ctx.fillStyle='rgba(30,50,80,0.8)';
+  ctx.beginPath(); ctx.moveTo(0,H*0.6); ctx.lineTo(120,H*0.25); ctx.lineTo(240,H*0.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(180,H*0.6); ctx.lineTo(300,H*0.2); ctx.lineTo(420,H*0.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(360,H*0.6); ctx.lineTo(460,H*0.28); ctx.lineTo(560,H*0.6); ctx.fill();
+  
+  // Snow caps
+  ctx.fillStyle='rgba(220,235,255,0.9)';
+  ctx.beginPath(); ctx.moveTo(100,H*0.3); ctx.lineTo(120,H*0.25); ctx.lineTo(140,H*0.3); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(278,H*0.26); ctx.lineTo(300,H*0.2); ctx.lineTo(322,H*0.26); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(438,H*0.3); ctx.lineTo(460,H*0.28); ctx.lineTo(482,H*0.3); ctx.fill();
+  
+  // Ground
+  const ground=ctx.createLinearGradient(0,H*0.58,0,H);
+  ground.addColorStop(0,'#1a3520'); ground.addColorStop(1,'#0d1a0d');
+  ctx.fillStyle=ground; ctx.fillRect(0,H*0.58,W,H);
+  
+  // Road
+  ctx.fillStyle='#2a2a2a';
+  ctx.beginPath(); ctx.moveTo(W/2-30,H); ctx.lineTo(W/2-10,H*0.6); ctx.lineTo(W/2+10,H*0.6); ctx.lineTo(W/2+30,H); ctx.fill();
+  
+  // Houses in VR
+  const houses=[
+    {x:80,y:H*0.55,w:60,h:50,roof:'#e74c3c',wall:'#c0392b',icon:'▶️',label:'Video'},
+    {x:170,y:H*0.52,w:65,h:55,roof:'#3498db',wall:'#2980b9',icon:'✉️',label:'Mail'},
+    {x:260,y:H*0.48,w:80,h:65,roof:'#27ae60',wall:'#229954',icon:'🏛️',label:'Municipio'},
+    {x:365,y:H*0.52,w:65,h:55,roof:'#f39c12',wall:'#d68910',icon:'🛒',label:'Shop'},
+    {x:460,y:H*0.55,w:60,h:50,roof:'#9b59b6',wall:'#7d3c98',icon:'🥽',label:'VR'},
+  ];
+  
+  houses.forEach(h=>{
+    // House body
+    ctx.fillStyle=h.wall;
+    ctx.fillRect(h.x,h.y,h.w,h.h);
+    
+    // Roof
+    ctx.fillStyle=h.roof;
+    ctx.beginPath();
+    ctx.moveTo(h.x-5,h.y);
+    ctx.lineTo(h.x+h.w/2,h.y-30);
+    ctx.lineTo(h.x+h.w+5,h.y);
+    ctx.closePath(); ctx.fill();
+    
+    // Door
+    ctx.fillStyle='#3d1f0a';
+    ctx.fillRect(h.x+h.w/2-8,h.y+h.h-20,16,20);
+    
+    // Windows
+    ctx.fillStyle='rgba(255,240,150,0.8)';
+    ctx.fillRect(h.x+8,h.y+10,14,12);
+    ctx.fillRect(h.x+h.w-22,h.y+10,14,12);
+    
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.font='bold 10px Nunito';
+    ctx.textAlign='center';
+    ctx.fillText(h.label,h.x+h.w/2,h.y+h.h+14);
+  });
+  
+  // Foreground trees
+  [[40,H*0.6],[155,H*0.62],[W-40,H*0.61],[W-130,H*0.63]].forEach(([x,y])=>{
+    ctx.fillStyle='#1a4a1a'; ctx.beginPath(); ctx.arc(x,y-15,15,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#0d2e0d'; ctx.fillRect(x-3,y-3,6,20);
+  });
+}
+
+function vrNavigate(app){
+  closeModal('vrModal');
+  openApp(app);
+}
+
+// ===== GAMES =====
+let gameInterval=null;
+
+function openGame(type){
+  document.getElementById('gameModal').classList.add('open');
+  stopGame();
+  
+  const titles={snake:'🐍 Village Snake',breakout:'🧱 Breakout Village',memory:'🧩 Memory Cards',flappy:'🐦 Flappy Village',quiz:'❓ Quiz Abruzzo'};
+  document.getElementById('gameTitle').textContent=(titles[type]||'Gioco')+' <button class="modal-close" onclick="closeModal(\'gameModal\');stopGame()">✕</button>';
+  document.getElementById('gameTitle').innerHTML=(titles[type]||'Gioco')+' <button class="modal-close" onclick="closeModal(\'gameModal\');stopGame()">✕</button>';
+  
+  currentGame=type;
+  setTimeout(()=>startGame(type),100);
+}
+
+function stopGame(){
+  if(gameInterval){clearInterval(gameInterval);gameInterval=null;}
+  gameRunning=false;
+  currentGame=null;
+}
+
+function startGame(type){
+  const canvas=document.getElementById('gameCanvas');
+  const ctx=canvas.getContext('2d');
+  const info=document.getElementById('gameInfo');
+  canvas.width=460; canvas.height=380;
+  
+  if(type==='snake') runSnake(canvas,ctx,info);
+  else if(type==='breakout') runBreakout(canvas,ctx,info);
+  else if(type==='memory') runMemory(canvas,ctx,info);
+  else if(type==='flappy') runFlappy(canvas,ctx,info);
+  else if(type==='quiz') runQuiz(canvas,ctx,info);
+}
+
+function runSnake(canvas,ctx,info){
+  let snake=[{x:10,y:10}], dir={x:1,y:0}, food={x:15,y:15}, score=0, speed=150;
+  const S=20, cols=Math.floor(canvas.width/S), rows=Math.floor(canvas.height/S);
+  
+  function placeFood(){ food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}; }
+  function draw(){
+    ctx.fillStyle='#0a1a0a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    
+    // Grid
+    ctx.strokeStyle='rgba(46,204,113,0.05)';
+    for(let x=0;x<cols;x++) for(let y=0;y<rows;y++){ctx.strokeRect(x*S,y*S,S,S);}
+    
+    // Food
+    ctx.fillStyle='#e74c3c';
+    ctx.beginPath(); ctx.arc(food.x*S+S/2,food.y*S+S/2,S/2-2,0,Math.PI*2); ctx.fill();
+    
+    // Snake
+    snake.forEach((s,i)=>{
+      const g=i===0?'#2ecc71':'#27ae60';
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.roundRect(s.x*S+1,s.y*S+1,S-2,S-2,4); ctx.fill();
+    });
+    
+    ctx.fillStyle='#fff'; ctx.font='bold 14px Nunito';
+    ctx.fillText('Score: '+score,8,20);
+  }
+  
+  function update(){
+    const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.x>=cols||head.y<0||head.y>=rows||snake.some(s=>s.x===head.x&&s.y===head.y)){
+      info.textContent='💀 Game Over! Score: '+score+' — Premi F5 per rigiocare';
+      clearInterval(gameInterval); return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){score++;placeFood();if(speed>60)speed-=3;}
+    else snake.pop();
+    draw();
+  }
+  
+  document.onkeydown=e=>{
+    if(e.key==='ArrowUp'&&dir.y!==1)dir={x:0,y:-1};
+    else if(e.key==='ArrowDown'&&dir.y!==-1)dir={x:0,y:1};
+    else if(e.key==='ArrowLeft'&&dir.x!==1)dir={x:-1,y:0};
+    else if(e.key==='ArrowRight'&&dir.x!==-1)dir={x:1,y:0};
+  };
+  
+  info.textContent='Usa le frecce direzionali per muoverti!';
+  draw();
+  gameInterval=setInterval(update,speed);
+}
+
+function runBreakout(canvas,ctx,info){
+  let bx=canvas.width/2,by=canvas.height-30,bw=80,br=8,bvx=4,bvy=-4;
+  let px=canvas.width/2-40,pw=80,ph=12;
+  const bricks=[]; const rows=5,cols=9;
+  const colors=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db'];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) bricks.push({x:c*(46+4)+8,y:r*(22+4)+40,w:46,h:22,alive:true,color:colors[r]});
+  let score=0;
+  
+  canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect();px=e.clientX-r.left-pw/2;};
+  
+  function draw(){
+    ctx.fillStyle='#0a0a1a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    bricks.forEach(b=>{if(!b.alive)return;ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,4);ctx.fill();});
+    ctx.fillStyle='#4a78e8'; ctx.beginPath(); ctx.roundRect(px,canvas.height-20,pw,ph,6); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 14px Nunito'; ctx.fillText('Score: '+score,8,20);
+  }
+  
+  function update(){
+    bx+=bvx; by+=bvy;
+    if(bx<br||bx>canvas.width-br) bvx*=-1;
+    if(by<br) bvy*=-1;
+    if(by>canvas.height-20-ph&&bx>px&&bx<px+pw) bvy*=-1;
+    if(by>canvas.height){info.textContent='💀 Perso! Score: '+score;clearInterval(gameInterval);return;}
+    bricks.forEach(b=>{if(!b.alive)return;if(bx>b.x&&bx<b.x+b.w&&by>b.y&&by<b.y+b.h){b.alive=false;bvy*=-1;score+=10;}});
+    draw();
+  }
+  
+  info.textContent='Muovi il mouse per controllare la paddle!';
+  gameInterval=setInterval(update,16);
+}
+
+function runMemory(canvas,ctx,info){
+  const icons=['🏠','🏔️','⛷️','🌲','❄️','🦌','🎿','🌨️'];
+  const cards=[...icons,...icons].sort(()=>Math.random()-0.5).map((icon,i)=>({icon,i,flipped:false,matched:false}));
+  let selected=[],canClick=true,score=0,moves=0;
+  const cols=4,cw=90,ch=80,pad=8;
+  
+  function draw(){
+    ctx.fillStyle='#0a1535'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    cards.forEach((c,i)=>{
+      const x=(i%cols)*(cw+pad)+pad+20; const y=Math.floor(i/cols)*(ch+pad)+pad+30;
+      if(c.matched){ctx.fillStyle='rgba(46,204,113,0.3)';ctx.beginPath();ctx.roundRect(x,y,cw,ch,8);ctx.fill();}
+      else if(c.flipped){ctx.fillStyle='rgba(74,120,232,0.3)';ctx.strokeStyle='var(--blue-light)';ctx.beginPath();ctx.roundRect(x,y,cw,ch,8);ctx.fill();ctx.stroke();}
+      else{ctx.fillStyle='rgba(30,50,100,0.8)';ctx.strokeStyle='rgba(74,120,232,0.3)';ctx.beginPath();ctx.roundRect(x,y,cw,ch,8);ctx.fill();ctx.stroke();}
+      if(c.flipped||c.matched){ctx.font='30px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.icon,x+cw/2,y+ch/2);}
+      else{ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('❓',x+cw/2,y+ch/2);}
+    });
+    ctx.fillStyle='#fff';ctx.font='bold 13px Nunito';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(`Mosse: ${moves} | Trovate: ${score}`,8,8);
+  }
+  
+  canvas.onclick=e=>{
+    if(!canClick) return;
+    const r=canvas.getBoundingClientRect();
+    const mx=e.clientX-r.left,my=e.clientY-r.top;
+    cards.forEach((c,i)=>{
+      const x=(i%cols)*(cw+pad)+pad+20; const y=Math.floor(i/cols)*(ch+pad)+pad+30;
+      if(mx>x&&mx<x+cw&&my>y&&my<y+ch&&!c.flipped&&!c.matched){
+        c.flipped=true; selected.push(c);
+        if(selected.length===2){
+          moves++; canClick=false;
+          setTimeout(()=>{
+            if(selected[0].icon===selected[1].icon){selected.forEach(s=>s.matched=true);score++;if(score===8){info.textContent='🎉 Hai vinto con '+moves+' mosse!';}}
+            else{selected.forEach(s=>s.flipped=false);}
+            selected=[];canClick=true;draw();
+          },800);
+        }
+        draw();
+      }
+    });
+  };
+  
+  info.textContent='Clicca le carte per trovare le coppie!';
+  draw();
+}
+
+function runFlappy(canvas,ctx,info){
+  let bird={x:80,y:canvas.height/2,vy:0};
+  const gravity=0.35,jump=-6,pipeW=50,pipeGap=130,pipeSpeed=2.5;
+  let pipes=[{x:canvas.width,top:Math.random()*(canvas.height/2)+60}],score=0,alive=true;
+  
+  function addPipe(){pipes.push({x:canvas.width,top:Math.random()*(canvas.height/2)+60});}
+  
+  document.onclick=e=>{if(e.target===canvas&&alive){bird.vy=jump;}};
+  canvas.onclick=()=>{if(alive) bird.vy=jump;};
+  
+  function draw(){
+    // Sky
+    const sky=ctx.createLinearGradient(0,0,0,canvas.height);
+    sky.addColorStop(0,'#87ceeb'); sky.addColorStop(1,'#e0f0ff');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,canvas.width,canvas.height);
+    
+    // Pipes
+    ctx.fillStyle='#2ecc71';
+    pipes.forEach(p=>{
+      ctx.beginPath(); ctx.roundRect(p.x,0,pipeW,p.top-pipeGap/2,4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(p.x,p.top+pipeGap/2,pipeW,canvas.height,4); ctx.fill();
+    });
+    
+    // Bird
+    ctx.fillStyle='#f1c40f';
+    ctx.beginPath(); ctx.arc(bird.x,bird.y,16,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#e67e22'; ctx.beginPath(); ctx.arc(bird.x+8,bird.y-2,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(bird.x+10,bird.y-3,3,0,Math.PI*2); ctx.fill();
+    
+    // Score
+    ctx.fillStyle='#333'; ctx.font='bold 22px Nunito'; ctx.textAlign='center'; ctx.fillText(score,canvas.width/2,40);
+  }
+  
+  function update(){
+    if(!alive) return;
+    bird.vy+=gravity; bird.y+=bird.vy;
+    pipes.forEach(p=>p.x-=pipeSpeed);
+    pipes=pipes.filter(p=>p.x>-pipeW);
+    if(pipes[pipes.length-1].x<canvas.width-180) addPipe();
+    pipes.forEach(p=>{if(bird.x>p.x&&bird.x<p.x+pipeW){if(bird.y<p.top-pipeGap/2+16||bird.y>p.top+pipeGap/2-16){alive=false;info.textContent='💀 Finito! Score: '+score;}}});
+    pipes.forEach(p=>{if(p.x+pipeW===bird.x) score++;});
+    if(bird.y>canvas.height-16||bird.y<0) alive=false;
+    draw();
+  }
+  
+  info.textContent='Clicca per far volare l\'uccello!';
+  gameInterval=setInterval(update,16);
+}
+
+function runQuiz(canvas,ctx,info){
+  const questions=[
+    {q:'Qual è la montagna più alta d\'Abruzzo?',a:['Gran Sasso','Maiella','Monte Velino','Morrone'],c:0},
+    {q:'In quale provincia si trova Ovindoli?',a:["L'Aquila","Chieti","Pescara","Teramo"],c:0},
+    {q:'Qual è il capoluogo dell\'Abruzzo?',a:["L'Aquila","Pescara","Teramo","Chieti"],c:0},
+    {q:'Il parco nazionale d\'Abruzzo protegge quale animale?',a:['Orso Bruno','Lupo Appenninico','Camoscio','Tutti e tre'],c:3},
+    {q:'Ovindoli è famosa per le sue...',a:['Terme','Piste da sci','Spiagge','Grotte'],c:1},
+  ];
+  
+  let qi=0,score=0;
+  
+  function drawQuestion(){
+    ctx.fillStyle='#0a1535'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    
+    if(qi>=questions.length){
+      ctx.fillStyle='#fff'; ctx.font='bold 24px Nunito'; ctx.textAlign='center';
+      ctx.fillText('🎉 Finito!',canvas.width/2,canvas.height/2-30);
+      ctx.fillText('Score: '+score+'/'+questions.length,canvas.width/2,canvas.height/2+10);
+      ctx.font='14px Nunito'; ctx.fillStyle='var(--blue-bright)';
+      ctx.fillText('Ottimo lavoro su Abruzzo!',canvas.width/2,canvas.height/2+50);
+      return;
+    }
+    
+    const q=questions[qi];
+    ctx.fillStyle='rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.roundRect(20,20,canvas.width-40,90,12); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 15px Nunito'; ctx.textAlign='center';
+    ctx.fillText(q.q,canvas.width/2,65);
+    ctx.font='12px Nunito'; ctx.fillStyle='var(--blue-bright)';
+    ctx.fillText(`Domanda ${qi+1}/${questions.length} — Score: ${score}`,canvas.width/2,90);
+    
+    q.a.forEach((ans,i)=>{
+      const x=20+(i%2)*(canvas.width/2-30)+5;
+      const y=130+Math.floor(i/2)*90;
+      ctx.fillStyle='rgba(74,120,232,0.25)'; ctx.strokeStyle='rgba(74,120,232,0.5)';
+      ctx.beginPath(); ctx.roundRect(x,y,canvas.width/2-40,70,10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.font='13px Nunito'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(ans,x+(canvas.width/2-40)/2,y+35);
+    });
+  }
+  
+  canvas.onclick=e=>{
+    if(qi>=questions.length) return;
+    const r=canvas.getBoundingClientRect();
+    const mx=e.clientX-r.left,my=e.clientY-r.top;
+    const q=questions[qi];
+    q.a.forEach((_,i)=>{
+      const x=20+(i%2)*(canvas.width/2-30)+5;
+      const y=130+Math.floor(i/2)*90;
+      if(mx>x&&mx<x+(canvas.width/2-40)&&my>y&&my<y+70){
+        if(i===q.c){score++;showNotif('✅ Corretto!');}
+        else showNotif('❌ Sbagliato! Era: '+q.a[q.c]);
+        qi++; drawQuestion();
+      }
+    });
+  };
+  
+  info.textContent='Clicca la risposta giusta!';
+  drawQuestion();
+}
+
+// ===== KEYBOARD WAKE WORD =====
+// Global listener for "Ciao IA" via typing
+let wakeBuffer='';
+document.addEventListener('keypress',e=>{
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA') return;
+  wakeBuffer+=e.key.toLowerCase();
+  if(wakeBuffer.length>10) wakeBuffer=wakeBuffer.slice(-10);
+  if(wakeBuffer.includes('ciaoia')){
+    wakeBuffer='';
+    startVoice();
+    showNotif('🎤 Modalità vocale attivata!');
+  }
+});
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  // Pre-fill weather with mountain defaults
+  weatherData={temp:-2,icon:'❄️',desc:'Neve leggera',humidity:78,wind:22,feel:-7};
+  updateWeatherUI();
+});
+</script>
+</body>
+</html>
